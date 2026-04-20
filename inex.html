@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猫を救うやさしい10秒トレ</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  background: #fffaf0;
+  margin: 0;
+  padding: 20px;
+}
+h1 { font-size: 22px; }
+#cat { font-size: 70px; margin: 20px 0; }
+
+button {
+  font-size: 20px;
+  padding: 15px 25px;
+  border: none;
+  border-radius: 10px;
+  background: #ff9800;
+  color: white;
+}
+
+#donateBtn {
+  display: none;
+  margin-top: 15px;
+  background: #4caf50;
+}
+
+#status { font-size: 18px; margin-top: 15px; }
+#saved { font-size: 22px; margin-top: 10px; }
+#note { font-size: 12px; margin-top: 20px; color: gray; }
+</style>
+</head>
+
+<body>
+
+<h1>🐱 寝たまま10秒で猫を救う</h1>
+
+<div id="cat">😺</div>
+
+<p>
+【首にやさしいやり方】<br><br>
+・仰向け or 座ったまま<br>
+・口を閉じる<br>
+・舌を上あごに軽く押す（10秒）<br>
+・首は動かさない<br><br>
+※痛みがあれば中止
+</p>
+
+<button onclick="doExercise()">やった！</button>
+
+<br>
+
+<a id="donateLink" href="https://readyfor.jp/" target="_blank">
+  <button id="donateBtn">🐱 猫に寄付する</button>
+</a>
+
+<div id="status"></div>
+<div id="saved"></div>
+
+<div id="note">
+※寄付は外部サイトで任意で行われます
+</div>
+
+<script>
+let today = new Date().toDateString();
+
+let data = JSON.parse(localStorage.getItem("nekoSafeDonate")) || {
+  date: today,
+  count: 0,
+  cats: 0
+};
+
+// 日付リセット
+if (data.date !== today) {
+  data.date = today;
+  data.count = 0;
+}
+
+function doExercise() {
+  if (data.count >= 3) return;
+
+  data.count++;
+
+  if (data.count === 3) {
+    data.cats++;
+  }
+
+  save();
+  update();
+}
+
+function save() {
+  localStorage.setItem("nekoSafeDonate", JSON.stringify(data));
+}
+
+function update() {
+  let remain = 3 - data.count;
+
+  let msg = "";
+  if (remain > 0) {
+    msg = "あと " + remain + " 回で猫1匹🐱";
+    document.getElementById("donateBtn").style.display = "none";
+  } else {
+    msg = "🎉 猫を1匹救出！寄付できます";
+    document.getElementById("donateBtn").style.display = "inline-block";
+  }
+
+  document.getElementById("status").innerText = msg;
+  document.getElementById("saved").innerText = "合計：🐱 × " + data.cats;
+
+  let cat = "😺";
+  if (data.cats >= 3) cat = "😸";
+  if (data.cats >= 7) cat = "😻";
+  if (data.cats >= 15) cat = "🐱🐱";
+
+  document.getElementById("cat").innerText = cat;
+}
+
+update();
+</script>
+
+</body>
+</html>
